@@ -61,6 +61,7 @@ flowchart TD
 | 文件名格式 | 大小参考 | 是否需手动下载 | 用途与使用方式 |
 | :--- | :--- | :--- | :--- |
 | `RVC-Full-Upgrade-vX.Y.Z.zip`（或 `RVC_WebGUI_升级包_vX.Y.Z_*.zip`） | ~6 MB | **Full 升级必下** | **Full 覆盖式升级包**（同时兼容 `RVC20260723Nvidia` 与 `RVC20261227Nvidia` 整合包）。内含 Web GUI、推理代码、预编译 `RVC-Realtime.exe` / `RVC-Server.exe`、`升级工具\`、`一键升级.bat` 及 `插件\RVCRealtime.vst3`。**不含整合包底模与 Python runtime**。 |
+| `rmvpe.pt` / `assets_f0.json`（标签 `assets-f0`） | ~173 MB | **1227 缺 RMVPE 时选下** | **共享 RMVPE 音高权重**。原版 `RVC20261227Nvidia` 精简后仅自带 `astraf0`；可在 `一键升级.bat` 选 **`[7]`** 自动下载（支持镜像前缀与 SHA-256 校验），无需手动塞进每次升级包。 |
 | `SHA256SUMS.txt` | < 1 KB | 可选校验 | Full 升级包的 SHA-256 校验值。 |
 | `latest_full.json` | < 1 KB | **无需下载** | 专供 Full 客户端在线更新程序自动读取的版本元数据文件（位于 `full-latest` 标签下，不会干扰 Lite 的 `latest` 通道）。 |
 
@@ -79,13 +80,16 @@ Lite 版与 Full 版的图形界面均基于 **Microsoft Edge WebView2 Runtime**
   - 官方下载直链：[Microsoft Edge WebView2 Runtime Evergreen Bootstrapper](https://go.microsoft.com/fwlink/p/?LinkId=2124703)
 - 安装完成后重新启动程序即可恢复正常界面。
 
-### 2. Full 版提示缺少 `assets/rmvpe/rmvpe.pt`？
+### 2. Full 版提示缺少 `assets/rmvpe/rmvpe.pt`？（从 1227 升级必看）
 
-Full 版启动变声前会校验当前所选音高算法（F0）的权重文件（默认 `rmvpe` 需要约 173 MB 的 `assets\rmvpe\rmvpe.pt`）。如果原整合包解压不完整或被安全软件误删，程序会在启动变声前**立即拦截并弹窗提示**（不再反复刷报错）。
+原版 `RVC20261227Nvidia` 默认仅保留 `AstraF0`；当从干净 1227 升级后：
+- 若未检测到 `assets\rmvpe\rmvpe.pt` 且存在 `assets\astraf0.pt`，程序启动时会自动回退默认音高算法为 **`astraf0`**（开箱即可变声，不报错）。
+- 若主动切到 `rmvpe` 但缺少权重，或缺少 `fcpe`/`pm` 依赖，启动变声前会**立即拦截并给出中文提示**（不再反复刷报错）。
 
-**解决办法（任选其一）**：
-1. 从原版 `RVC20260723Nvidia` / `RVC20261227Nvidia` 整合包中把 `assets\rmvpe\rmvpe.pt` 补回到对应目录。
-2. 在界面中将「音高算法」切换为 **`astraf0`**（4.1 MB，随升级包自带）、**`fcpe`** 或 **`pm`**，即可免补文件直接启动变声。
+**补齐方式（任选其一）**：
+1. **一键补齐（推荐）**：双击升级包里的 `一键升级.bat`，选择 **`[7] 下载 / 补齐音高算法权重与依赖`**（自动从 `assets-f0` 下载并校验 `rmvpe.pt`，并按需通过清华源补齐 `torchfcpe` / `praat-parselmouth`）。
+2. **手动复制**：从旧版整合包把 `assets\rmvpe\rmvpe.pt` 复制到 `<RVC根目录>\assets\rmvpe\rmvpe.pt`。
+3. **免下载使用**：直接选用自带的 **`astraf0`**（4.1 MB）。
 
 ### 3. 解压路径建议
 
@@ -166,6 +170,7 @@ Full 版升级包必须先**解压为独立子文件夹**后再运行 `一键升
    - **`[4]` 目标目录体检**：确认自动探测到的 RVC 根目录是否正确、磁盘空间与写入权限是否正常。
    - **`[5]` 仅安装客户端**：给局域网双机模式中只运行前端的电脑使用（跳过服务端文件）。
    - **`[6]` 安装 / 更新 VST 插件（可选）**：将包内 `插件\RVCRealtime.vst3` 安装到系统通用 VST3 目录。
+   - **`[7]` 下载 / 补齐音高算法权重与依赖（RMVPE / FCPE / PM）**：适合从 `RVC20261227Nvidia` 升级的用户，支持在线下载 `rmvpe.pt`（含镜像前缀与 SHA-256 校验）、本地复制 `rmvpe.pt` 以及通过清华源按需补齐 `torchfcpe` / `praat-parselmouth`。
 
 ---
 
